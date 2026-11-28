@@ -165,7 +165,11 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+            vx = 0
+            vy = V_0        
+            pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+            particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
 ```
 
 
@@ -176,11 +180,38 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+def calculate_num_steps():
+    return int((2 * BOX_SIZE_0 / V_0) / DT)
 
-#def calculate_num_steps():
-#    return ...
+particles = []
+create_uniform_particles(particles)
 
-### YOUR CODE HERE ###
+time = []
+energy_x = []
+energy_y = []
+
+for i in range(calculate_num_steps()):
+    take_time_step(particles)
+
+    Ex = 0
+    Ey = 0
+
+    for p in particles:
+        Ex += 0.5 * p.m * p.v[0]**2
+        Ey += 0.5 * p.m * p.v[1]**2
+
+    time.append(i * DT)
+    energy_x.append(Ex)
+    energy_y.append(Ey)
+
+plt.figure()
+plt.plot(time, energy_x, label='Energie in x-richting')
+plt.plot(time, energy_y, label='Energie in y-richting')
+plt.xlabel('Tijd')
+plt.ylabel('Kinetische energie')
+plt.legend()
+plt.grid()
+plt.show()
 ```
 
 <!-- #region tags=[] -->
@@ -197,6 +228,8 @@ Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de 
 
 ```python
 particles = []
+
+num_steps = int((2 * BOX_SIZE_0 / V_0) / DT)
 
 create_uniform_particles(particles)
 for i in range(num_steps):
@@ -349,28 +382,46 @@ Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de 
 
 ```python tags=["NB4_maxwell2d"]
 # Jouw antwoord
-
 particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
-
-plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
 for i in range(5000):
     take_time_step(particles)
+
     if i % 250 == 0:
         speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density=True, range=[0, 3 * V_0])
+
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
 
-def maxwell2d(v,a):
-### YOUR CODE HERE ###
+def maxwell2d(v, T):
+    m = 1.0
+    k = 1.0
+    return (m / (k * T)) * v * np.exp(-(m * v**2) / (2 * k * T))
+
+bin_midden = 0.5 * (bins[:-1] + bins[1:])
+
+popt, pcov = curve_fit(maxwell2d,bin_midden,norm_counts,p0=[1.0])
+
+T = popt[0]
+bin_midden_test = np.linspace(min(bin_midden), max(bin_midden), 1000)
+
+plt.figure(figsize=(8, 5))
+plt.stairs(norm_counts, bins, label='Histogram')
+plt.plot(bin_midden_test, maxwell2d(bin_midden_test, T), 'r-', linewidth=2, label=f'Fit: T = {T:.3f}')
+plt.xlabel('Speed')
+plt.ylabel('Probability density')
+plt.legend()
+plt.grid()
+plt.show()
+
+print(f"Temperatuur T = {T:.3f}")
 ```
 
 ```{exercise}
@@ -390,5 +441,100 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 ```
 
 ```python tags=["NB4_excellent"]
+g = 0.01 # zwaartekracht vernelling voor interessante uitbreiding
+
+def zwaartekracht(particles): # functie zwaartekracht
+    for p in particles:
+        p.v[1] -= g * DT
+
+def take_time_step(particles): # zwaartekracht toevoegen
+    zwaartekracht(particles)
+
+    for p in particles:
+        p.update_position()
+
+    handle_collisions(particles)
+    handle_walls(particles)
+
+
+def create_particles_two_masses(particles):
+    particles.clear()
+
+    for i in range(N):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)
+
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+
+        mass = 1.0 if i < N/2 else 4.0
+
+        particles.append(ParticleClass( m=mass, v=[vx, vy], r=pos, R=RADIUS))
+
+particles = []
+create_particles_two_masses(particles)
+
+for i in range(5000):
+    take_time_step(particles)
+
+light_speeds = []
+heavy_speeds = []
+
+for p in particles:
+    if p.m == 1:
+        light_speeds.append(np.linalg.norm(p.v))
+    else:
+        heavy_speeds.append(np.linalg.norm(p.v))
+
+print("lichte deeltjes:", len(light_speeds))
+print("zware deeltjes:", len(heavy_speeds))
+
+plt.figure()
+plt.hist(light_speeds, bins=15, density=True, alpha=0.5, label='m = 1')
+plt.hist(heavy_speeds, bins=15, density=True, alpha=0.5, label='m = 4')
+plt.xlabel('Speed')
+plt.ylabel('Probability density')
+plt.legend()
+plt.show()
+
+light_scaled = []
+heavy_scaled = []
+
+for p in particles:
+    value = np.sqrt(p.m) * np.linalg.norm(p.v)
+
+    if p.m == 1:
+        light_scaled.append(value)
+    else:
+        heavy_scaled.append(value)
+
+plt.figure()
+plt.hist(light_scaled, bins=15, density=True, alpha=0.5, label='m = 1')
+plt.hist(heavy_scaled, bins=15, density=True, alpha=0.5, label='m = 4')
+plt.xlabel(r'$\sqrt{m}v$')
+plt.ylabel('Probability density')
+plt.legend()
+plt.show()
+
+light_y = []  # hoogte plotten om de zwaartekracht beter in beeld te krijgen 
+heavy_y = []
+
+for p in particles:
+    if p.m == 1:
+        light_y.append(p.r[1])
+    else:
+        heavy_y.append(p.r[1])
+
+plt.figure()
+plt.hist(light_y, bins=15, density=True, alpha=0.5, label='m = 1')
+plt.hist(heavy_y, bins=15, density=True, alpha=0.5, label='m = 4')
+plt.xlabel('Hoogte y')
+plt.ylabel('Kansdichtheid')
+plt.legend()
+plt.show()
+
+
+```
+
+```python
 
 ```
