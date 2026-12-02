@@ -223,8 +223,22 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
     temp = 0.0 
-    ### YOUR CODE HERE ###
+    k = 1.380649e-23
+    f = 2
+
+    # Massa van de deeltjes
+    m = particles[0].m
+
+    # Gemiddelde kwadratische snelheid
+    v2_avg = np.mean([np.dot(p.v, p.v) for p in particles])
+    m = particles[0].m
+    
+    # Temperatuur berekenen
+    temp = (m * v2_avg) / (k * f)
+    
     return temp
+
+    temp = (m * v2_avg) / (k * f)
 ```
 
 <!-- #region tags=[] -->
@@ -246,14 +260,15 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i] = temperature(particles) 
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time ($s$)')
+plt.ylabel('Temperature ($k$)')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times, temperatures)
 plt.show()
+
 ```
 
 <!-- #region tags=[] -->
@@ -343,12 +358,19 @@ Wat zou je als verklaring hiervoor geven?
 <!-- #endregion -->
 
 ```python tags=["NB3_plot_pres"]
+
 particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
 
+### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+    
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
@@ -377,6 +399,28 @@ Zet je initiële waarden weer terug.
 
 ```python tags=[]
 ### YOUR CODE HERE ###
+N = 100
+BOX_SIZE_0 = 10
+
+particles = []
+pressures = np.zeros(400, dtype=float)
+times = np.linspace(1, 400, 400)
+
+
+### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(400):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+    
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
 
 ```
 
@@ -427,6 +471,20 @@ create_particles(particles)
 
 ### YOUR CODE HERE ###
 
+create_particles(particles)
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+    
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
@@ -437,7 +495,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Omdat onze simulatie een vereenvoudigd model is. Het heeft niet evenveel deeltjes en onze simulatie heeft niet precies dezelfde voorwaardes waardoor we niet goed uitkomen.
 ```
 
 
@@ -449,7 +507,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Het heet zo omdat het gemiddelde van de huidige en vorige waardes wordt bepaald. Alleen tellen de voorgaande waardes steeds minder mee met een exponentieel volgende systeem.
 ```
 
 
@@ -480,6 +538,9 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 
 ```python
 ### YOUR CODE HERE ###
+P = (particles[0].m*N*np.mean([np.dot(p.v, p.v) for p in particles]))/(2*BOX_SIZE_0**2)
+print('De druk die de theorie geeft is:',np.round(P))
+print('De druk die de simulaties geven is:', np.round(np.mean(pressures),4))
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -492,8 +553,15 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+Geef hier de relatie tussen de constanten.
+
+In een 2d situatie geld $P = \frac{mN\left<v^2\right>}{2A}$, bij een 3d situatie geld dat $\left<v^2\right> = \left<v_x^2 + v_y^2 + v_z^2\right>$ en dat $\left<v_x^2\right> = \left<v_y^2\right> = \left<v_z^2\right> $ omdat de snelheid isotropisch is. Dan is $\left<v^2\right> = 3\left<v_x^2\right>$ en $\left<v_x^2\right> = \frac{1}{3}\left<v^2\right>$ wat geeft dat $P = \frac{mN\left<v^2\right>}{3V}$, omdat A in 3 dimensies V wordt vervang je die ook.
+
+Bij het macroscopische (thermodynamische) model kennen we de formule $PV = Nk_BT$.
+Voor het microscopische (mechanische) model weten we dat $P = \frac{mN\left<v^2\right>}{3V}$, vermenigvuldig met V geeft
+$PV = \frac{mN\left<v^2\right>}{3}$
+
+De relatie tussen de constanten kan beschreven worden als $R = N_Ak_B$, met $R =$ de universele gasconstante, $N_A =$ het getal van Avogadro en $k_B =$ de Boltzmann constante. Die is te vinden doordat je de ideale gaswet op macroscopisch niveau zo schrijft $PV = nRT$ en op microscopisch niveau zo schrijft $ PV = Nk_BT$. Ook is $N= nN_A$ met $ n =$ aantal mol. Als je deze dan aan elkaar gelijk stelt en N invult krijg je $nRT=nN_Ak_BT$ en krijg je $R=N_Ak_B$.
 ```
 
 
