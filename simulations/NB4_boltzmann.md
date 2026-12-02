@@ -166,6 +166,8 @@ def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
     ### YOUR CODE HERE ###
+    proberen
+    
 ```
 
 
