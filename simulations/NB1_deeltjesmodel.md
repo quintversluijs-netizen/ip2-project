@@ -288,6 +288,8 @@ Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan word
 import time
 import numpy as np
 
+
+
 start = time.time()
 
 array = np.array([])
@@ -541,6 +543,8 @@ num_steps = 500  # number of time steps
 
 particle = ParticleClass(m=1.0, v=[5.0, 3.0], r=[0.0, 0.0],R=1.0)  
 
+particle = ParticleClass(m=1.0, v=[5.0, 3.0], r=[0.0, 0.0],R=1.0)  
+
 # Create the figure and axis
 fig, ax = plt.subplots()
 ax.set_xlim(-10, 10)
@@ -614,7 +618,19 @@ class ParticleClass:
 
 
 ```python
+class ParticleClass:
+    def __init__(self, m, v, r, R):
+        self.m = m                         # mass of the particle
+        self.v = np.array(v, dtype=float)  # velocity vector
+        self.r = np.array(r, dtype=float)  # position vector
+        self.R = R                         # radius of the particle
 
+    def update_position(self):
+        self.r += self.v * dt
+    
+    def update_velocity(self, a):
+        self.v += a*dt
+a = np.array([0,-9.81])       
 # Simulation parameters
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
@@ -688,7 +704,7 @@ Herinner wat we in Q1 hebben gedaan bij de basics van een numerieke simulatie...
 ```
 
 ```{solution} ex-deeltjesmodel-6
-de totale energie blijft niet behouden omdat de potentieele energie steeds kleiner wordt en de kinetische energie ook
+De totale energie wordt niet behouden, want de potentiele energie word steeds kleiner terwijl de kinetische energie niet toeneemt en er zijn geen andere vormen van energie in deze situatie...
 ```
 
 Een optie om de simulatie te verbeteren is de tijdstap $\Delta t$ kleiner te maken, maar dan hebben we ook meer geduld meer nodig - het aantal berekeningen schaalt met $\frac{1}{\Delta t}$. Een tweede optie is een meer directe oplossing: We weten dat $a = \mathrm{const.}$ en daarom weten we ook de bewegingsvergelijking van het deeltje!
@@ -778,7 +794,23 @@ particleA = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0], R=1.0)
 particleB = ParticleClass(m=1.0, v=[0.0, 0], r=[0.0, 0.0], R=1.0)
 a = np.array([0, -9.81])
 ### YOUR CODE HERE ###
+particleB = ParticleClass(m=1.0, v=[5, 0], r=[0.0, 0.0],R=1.0)  
+a = np.array([0,-9.81])
 
+class ParticleClass:
+    def __init__(self, m, v, r, R):
+        self.m = m                  
+        self.v = np.array(v, dtype=float)  
+        self.r = np.array(r, dtype=float)  
+        self.R = R  
+
+    def update_position(self):
+        self.r += self.v * dt + 1/2 * a * dt**2  
+    
+    def update_velocity(self, a):
+        """Update the particle's velocity."""
+        self.v += a*dt
+        
 track_x = []
 track_y = []
 
