@@ -591,7 +591,85 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 ```
 
 ```python
+particles = []
+create_particles(particles)
 
+N_steps = 10000
+pressures = np.zeros(N_steps)
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+# Histogram
+plt.figure()
+plt.hist(pressures, bins=50)
+plt.xlabel("Pressure [a.u.]")
+plt.ylabel("Count")
+plt.title("Histogram van de druk (N = 40)")
+plt.grid()
+plt.show()
+
+# Statistiek
+gemiddelde = np.mean(pressures)
+std = np.std(pressures)
+rel = std / gemiddelde
+
+print("Gemiddelde druk =", gemiddelde)
+print("Standaardafwijking =", std)
+print("Relatieve fluctuatie =", rel)
+
+N_old = N
+BOX_old = BOX_SIZE_0
+
+# zelfde dichtheid behouden
+N = 80
+BOX_SIZE_0 = BOX_old * np.sqrt(2)
+
+particles = []
+create_particles(particles)
+
+pressures_80 = np.zeros(N_steps)
+
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures_80[i] = pressure
+
+# Histogram
+plt.figure()
+plt.hist(pressures_80, bins=50)
+plt.xlabel("Pressure [a.u.]")
+plt.ylabel("Count")
+plt.title("Histogram van de druk (N = 80)")
+plt.grid()
+plt.show()
+
+# Statistiek
+mean_80 = np.mean(pressures_80)
+std_80 = np.std(pressures_80)
+rel_80 = std_80 / mean_80
+
+print("\nN = 80")
+print("Gemiddelde druk =", mean_80)
+print("Standaardafwijking =", std_80)
+print("Relatieve fluctuatie =", rel_80)
+
+
+print("\nVergelijking")
+print("Relatieve fluctuatie N=40 :", rel)
+print("Relatieve fluctuatie N=80 :", rel_80)
+print("Verhouding:", rel_80 / rel)
+
+# Extrapolatie naar N = 10^23
+
+rel_real = rel * np.sqrt(40 / 1e23)
+
+print("\nGeschatte relatieve fluctuatie voor N = 10^23:")
+print(rel_real)
+
+# oorspronkelijke waarden terugzetten
+N = N_old
+BOX_SIZE_0 = BOX_old
 
 
 ```
