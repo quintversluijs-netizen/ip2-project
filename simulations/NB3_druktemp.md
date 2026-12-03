@@ -226,19 +226,12 @@ def temperature(particles) -> float:
     k = 1.380649e-23
     f = 2
 
-    # Massa van de deeltjes
-    m = particles[0].m
-
-    # Gemiddelde kwadratische snelheid
     v2_avg = np.mean([np.dot(p.v, p.v) for p in particles])
     m = particles[0].m
-    
-    # Temperatuur berekenen
-    temp = (m * v2_avg) / (k * f)
-    
-    return temp
 
     temp = (m * v2_avg) / (k * f)
+    return temp
+   
 ```
 
 <!-- #region tags=[] -->
@@ -259,12 +252,14 @@ times = np.linspace(1, 100, 100)
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
+    
     # vastleggen van temperatuur per tijdstap
-    temperatures[i] = temperature(particles) 
+    temperatures[i] = temperature(particles)
+
 
 plt.figure()
-plt.xlabel('Time ($s$)')
-plt.ylabel('Temperature ($k$)')
+plt.xlabel('$Time$ (tijd eenheid)')
+plt.ylabel('$Temperature$ (kelvin)')
 # plotten van tijd tegen temperatuur
 plt.plot(times, temperatures)
 plt.show()
@@ -363,22 +358,24 @@ particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-
-### YOUR CODE HERE ###
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
+    
     pressures[i] = pressure
 
     
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
-
 plt.plot(times, pressures, '-r')
-
+plt.title("Druk als functie van de tijd")
+plt.grid()
 plt.show()
 
+# De grafiek is niet vlak omdat de druk wordt bepaald uit de impulsverandering van de deeltjes
+# die tijdens één tijdstap tegen de wand botsen. Het aantal botsingen verschilt per tijdstap, waardoor
+# de gemeten druk niet gelijk blijft. 
 ```
 
 <!-- #region tags=[] -->
@@ -403,13 +400,13 @@ N = 100
 BOX_SIZE_0 = 10
 
 particles = []
-pressures = np.zeros(400, dtype=float)
-times = np.linspace(1, 400, 400)
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
 
 
 ### YOUR CODE HERE ###
 create_particles(particles)
-for i in range(400):
+for i in range(100):
     take_time_step(particles)
     pressures[i] = pressure
 
@@ -469,7 +466,18 @@ times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+for i in range(N_steps):
+    take_time_step(particles)
+    
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.title("Druk als functie van de tijd")
+plt.grid()
+plt.show()
 
 create_particles(particles)
 for i in range(N_steps):
@@ -495,7 +503,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-Omdat onze simulatie een vereenvoudigd model is. Het heeft niet evenveel deeltjes en onze simulatie heeft niet precies dezelfde voorwaardes waardoor we niet goed uitkomen.
+Omdat de simulatie een vereenvoudigd tweedimensionaal model is met een klein aantal deeeltjes. Ook zijn de gekozen schaalfactoren, het volume en de beginvoorwaarden niet exact gelijk aan die van een echte fietsband. 
 ```
 
 
@@ -507,7 +515,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-Het heet zo omdat het gemiddelde van de huidige en vorige waardes wordt bepaald. Alleen tellen de voorgaande waardes steeds minder mee met een exponentieel volgende systeem.
+De methode heet een exponentieel voortschrijdend gemiddelde omdat de huidige waarde wordt berekend uit een gemiddelde van de huidige en voorgaande meetwaarden. Oudere meetwaarden tellen steeds minder mee volgens de factoren (1−α)^n, die exponentieel afnemen.
 ```
 
 
@@ -670,8 +678,6 @@ print(rel_real)
 # oorspronkelijke waarden terugzetten
 N = N_old
 BOX_SIZE_0 = BOX_old
-
-
 ```
 
 ```python
